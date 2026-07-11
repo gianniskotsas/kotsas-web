@@ -1,26 +1,145 @@
 @import "tailwindcss";
+@import "./typeset.css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --border: oklch(0.912 0 0);
+  --accent: oklch(0.955 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.93 0 0);
+  --card: oklch(0.185 0 0);
+  --muted: oklch(0.225 0 0);
+  --muted-foreground: oklch(0.62 0 0);
+  --border: oklch(0.28 0 0);
+  --accent: oklch(0.24 0 0);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* Blog reading surface — matches the site-wide Geist typeface */
+.typeset-notes {
+  --typeset-font-body: var(--font-geist-sans);
+  --typeset-font-heading: var(--font-geist-sans);
+  --typeset-font-mono: var(--font-geist-mono);
+  --typeset-size: 16px;
+  --typeset-leading: 1.75;
+  --typeset-flow: 1.25em;
+}
+
+/* Page-load reveal — CSS-only so content never depends on JS to appear */
+.blur-fade {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 0.5s var(--ease-out-strong) var(--enter-delay, 0s),
+    transform 0.5s var(--ease-out-strong) var(--enter-delay, 0s),
+    filter 0.5s var(--ease-out-strong) var(--enter-delay, 0s);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blur-fade {
+    transition-property: opacity;
+
+    @starting-style {
+      transform: none;
+      filter: none;
+    }
+  }
+}
+
+/* Tooltip entrance — origin-aware, scales from near-full size, never from 0 */
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.tooltip-content {
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  animation: tooltip-in 150ms var(--ease-out-strong);
+}
+
+/* Instant tooltips once one is already open (Radix sets this attribute) */
+.tooltip-content[data-state="instant-open"] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip-content {
+    animation-duration: 1ms;
+  }
+}
+
+/* Translucent chrome (dock) — goes solid when the user prefers it */
+.dock-surface {
+  background: color-mix(in oklch, var(--background) 75%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dock-surface {
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .dock-surface {
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: var(--foreground);
+  }
 }
